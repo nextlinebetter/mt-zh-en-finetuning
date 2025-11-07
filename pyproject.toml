@@ -15,7 +15,9 @@ dependencies = [
     "protobuf>=6.33.0",
     "sacrebleu>=2.5.1",
     "sentencepiece>=0.2.1",
-    "torch>=2.9.0",
     "transformers>=4.57.1",
     "trl>=0.24.0",
 ]
+
+[tool.setuptools]
+py-modules = ["main", "model", "trainer", "dataset", "evaluation", "utils", "constants"]
