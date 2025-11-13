@@ -17,7 +17,7 @@ def create_training_arguments() -> TrainingArguments:
     """
     training_args = Seq2SeqTrainingArguments(
         output_dir=OUTPUT_DIR,
-        num_train_epochs=2,  # 2
+        num_train_epochs=1,  # 2
         per_device_train_batch_size=56,
         per_device_eval_batch_size=56,
         learning_rate=1e-4,  # 2e-5

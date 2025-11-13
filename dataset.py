@@ -1,4 +1,4 @@
-from datasets import Dataset, DatasetDict, IterableDataset, IterableDatasetDict, load_dataset
+from datasets import Dataset, DatasetDict, IterableDataset, IterableDatasetDict, load_dataset, concatenate_datasets
 from transformers import DataCollatorForSeq2Seq
 
 from constants import MAX_INPUT_LENGTH, MAX_TARGET_LENGTH
@@ -17,14 +17,36 @@ def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDat
     Which means that:
         raw_datasets["validation"] = load_dataset('wmt19', 'zh-en', split="validation")
     """
-    dataset = load_dataset("wmt19", "zh-en")
-    train_and_valid_dataset_shuffle = dataset["train"].shuffle(seed=SEED)
-    train_dataset = train_and_valid_dataset_shuffle.select(range(1300000))
-    # validation_dataset = train_and_valid_dataset_shuffle.select(range(1300000, 1302000))
-    validation_dataset = dataset["validation"]
+    NUM_SAMPLES_EACH = 130_0000
+    wmt17_train = load_dataset("wmt17", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
+    wmt18_train = load_dataset("wmt18", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
+    wmt19_train = load_dataset("wmt19", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
+    combined_train = concatenate_datasets([wmt17_train, wmt18_train, wmt19_train])
+
+    def add_unique_key(example):
+        example["trans_zh"] = example["translation"]["zh"]
+        return example
+
+    train_dataset = combined_train.map(
+        function=add_unique_key,
+        num_proc=8,
+    )
+
+    seen = set()
+    def is_unique(example):
+        zh_text = example["trans_zh"]
+        if zh_text in seen:
+            return False
+        seen.add(zh_text)
+        return True
+    
+    train_dataset = train_dataset.filter(is_unique)
+
+    wmt19_test = load_dataset("wmt19", "zh-en", split="validation")
+    validation_dataset = wmt19_test
 
     # NOTE: You should not change the test dataset
-    test_dataset = dataset["validation"]
+    test_dataset = wmt19_test
     return DatasetDict({
         "train": train_dataset,
         "validation": validation_dataset,
