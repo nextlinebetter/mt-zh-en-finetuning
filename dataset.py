@@ -2,6 +2,7 @@ from datasets import Dataset, DatasetDict, IterableDataset, IterableDatasetDict,
 from transformers import DataCollatorForSeq2Seq
 
 from constants import MAX_INPUT_LENGTH, MAX_TARGET_LENGTH
+from utils import SEED
 
 
 def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDataset:
@@ -17,8 +18,10 @@ def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDat
         raw_datasets["validation"] = load_dataset('wmt19', 'zh-en', split="validation")
     """
     dataset = load_dataset("wmt19", "zh-en")
-    train_dataset = dataset["train"].select(range(1300000))
-    validation_dataset = dataset["train"].select(range(1300000, 1302000))
+    train_and_valid_dataset_shuffle = dataset["train"].shuffle(seed=SEED)
+    train_dataset = train_and_valid_dataset_shuffle.select(range(1300000))
+    # validation_dataset = train_and_valid_dataset_shuffle.select(range(1300000, 1302000))
+    validation_dataset = dataset["validation"]
 
     # NOTE: You should not change the test dataset
     test_dataset = dataset["validation"]
@@ -87,5 +90,7 @@ def preprocess_data(raw_datasets: DatasetDict, tokenizer) -> DatasetDict:
             max_target_length=MAX_TARGET_LENGTH,
         ),
         batched=True,
+        num_proc=8,
+        load_from_cache_file=True,
     )
     return tokenized_datasets

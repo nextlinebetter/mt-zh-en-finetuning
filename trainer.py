@@ -1,6 +1,6 @@
-from transformers import Trainer, TrainingArguments, DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
+from transformers import Trainer, TrainingArguments, DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments, EarlyStoppingCallback
 
-from constants import OUTPUT_DIR
+from constants import OUTPUT_DIR, MODEL_CHECKPOINT
 from evaluation import compute_metrics
 
 
@@ -17,12 +17,12 @@ def create_training_arguments() -> TrainingArguments:
     """
     training_args = Seq2SeqTrainingArguments(
         output_dir=OUTPUT_DIR,
-        num_train_epochs=1,
-        per_device_train_batch_size=48,
-        per_device_eval_batch_size=48,
-        learning_rate=2e-5,
+        num_train_epochs=2,  # 2
+        per_device_train_batch_size=56,
+        per_device_eval_batch_size=56,
+        learning_rate=1e-4,  # 2e-5
         weight_decay=0.01,
-        warmup_steps=0,
+        warmup_ratio=0.1,  # previous: wamup_steps
         logging_steps=100,
         save_steps=1000,
         eval_strategy="steps",
@@ -30,12 +30,14 @@ def create_training_arguments() -> TrainingArguments:
         save_total_limit=3,
         load_best_model_at_end=True,
         metric_for_best_model="bleu",
-        greater_is_better=True,
+        greater_is_better=True,  # True
         max_grad_norm=1.0,
         predict_with_generate=True,
-        fp16=False,
+        fp16=True,
         gradient_accumulation_steps=4,
         dataloader_num_workers=4,
+        # for tensorboard
+        logging_dir='./logs/' + MODEL_CHECKPOINT,
     )
 
     return training_args
@@ -82,4 +84,6 @@ def build_trainer(model, tokenizer, tokenized_datasets) -> Trainer:
         tokenizer=tokenizer,
         data_collator=data_collator,
         compute_metrics=lambda eval_preds: compute_metrics(eval_preds, tokenizer),
+        # for early stopping
+        # callbacks=[EarlyStoppingCallback(early_stopping_patience=5)],
     )
