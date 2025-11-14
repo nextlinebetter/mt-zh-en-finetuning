@@ -18,7 +18,7 @@ def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDat
         raw_datasets["validation"] = load_dataset('wmt19', 'zh-en', split="validation")
     """
     dataset = load_dataset("wmt19", "zh-en")
-    train_dataset = dataset["train"].shuffle(seed=SEED).select(range(390_0000))
+    train_dataset = dataset["train"].shuffle(seed=SEED).select(range(1))
 
     validation_dataset = dataset["validation"]
 

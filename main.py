@@ -31,7 +31,7 @@ def main():
         tokenizer=tokenizer,
         tokenized_datasets=tokenized_datasets,
     )
-    trainer.train()
+    # trainer.train()
 
     # Evaluate the model on the test dataset
     test_metrics = trainer.evaluate(

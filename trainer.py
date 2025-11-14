@@ -1,4 +1,4 @@
-from transformers import Trainer, TrainingArguments, DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments, EarlyStoppingCallback
+from transformers import Trainer, TrainingArguments, DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments, EarlyStoppingCallback, GenerationConfig
 
 from constants import OUTPUT_DIR, MODEL_CHECKPOINT
 from evaluation import compute_metrics
@@ -19,7 +19,7 @@ def create_training_arguments() -> TrainingArguments:
         output_dir=OUTPUT_DIR,
         num_train_epochs=1,  # 2
         per_device_train_batch_size=56,
-        per_device_eval_batch_size=56,
+        per_device_eval_batch_size=32,
         learning_rate=1e-4,  # 2e-5
         weight_decay=0.01,
         warmup_steps=1500,  # or warmup_ratio
@@ -73,6 +73,9 @@ def build_trainer(model, tokenizer, tokenized_datasets) -> Trainer:
 
     NOTE: You are free to change this. But make sure the trainer is the same as the model.
     """
+
+    model.generation_config.forced_bos_token_id = tokenizer.get_lang_id("en")
+
     data_collator = create_data_collator(tokenizer, model)
     training_args: TrainingArguments = create_training_arguments()
 

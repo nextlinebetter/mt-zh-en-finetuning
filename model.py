@@ -1,4 +1,4 @@
-from transformers import AutoTokenizer, PreTrainedTokenizer, PreTrainedTokenizerFast, PreTrainedModel, AutoModelForSeq2SeqLM
+from transformers import AutoTokenizer, PreTrainedTokenizer, PreTrainedTokenizerFast, PreTrainedModel, AutoModelForSeq2SeqLM, M2M100ForConditionalGeneration, M2M100Tokenizer
 
 from constants import MODEL_CHECKPOINT
 
@@ -12,9 +12,11 @@ def initialize_tokenizer() -> PreTrainedTokenizer | PreTrainedTokenizerFast:
 
     NOTE: You are free to change this. But make sure the tokenizer is the same as the model.
     """
-    tokenizer: PreTrainedTokenizer | PreTrainedTokenizerFast = AutoTokenizer.from_pretrained(
+    tokenizer: PreTrainedTokenizer | PreTrainedTokenizerFast = M2M100Tokenizer.from_pretrained(
         pretrained_model_name_or_path=MODEL_CHECKPOINT
     )
+    tokenizer.src_lang = "zh"
+    tokenizer.tgt_lang = "en"
     return tokenizer
 
 
@@ -28,7 +30,7 @@ def initialize_model() -> PreTrainedModel:
 
     NOTE: You are free to change this.
     """
-    model: PreTrainedModel = AutoModelForSeq2SeqLM.from_pretrained(
+    model: PreTrainedModel = M2M100ForConditionalGeneration.from_pretrained(
         pretrained_model_name_or_path=MODEL_CHECKPOINT
     )
     return model

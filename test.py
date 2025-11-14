@@ -1,28 +1,18 @@
-from datasets import load_dataset, concatenate_datasets
+from model import initialize_model, initialize_tokenizer
 
-SEED = 42
+model = initialize_model()
+tokenizer = initialize_tokenizer()
 
-def test_dedup_wmt_strict_datasets():
-    # 加载训练集
-    wmt17 = load_dataset("wmt17", "zh-en", split="train").shuffle(seed=SEED).select(range(130_0000))
-    wmt18 = load_dataset("wmt18", "zh-en", split="train").shuffle(seed=SEED).select(range(130_0000))
-    wmt19 = load_dataset("wmt19", "zh-en", split="train").shuffle(seed=SEED).select(range(130_0000))
+# id = tokenizer.get_lang_id("en")
+# print(id, type(id))
 
-    combined_train = concatenate_datasets([wmt17, wmt18, wmt19])
-    print(f"Combined train size before dedup: {len(combined_train)}")
+chinese_text = "生活就像一盒巧克力。"
 
-    # 构建唯一 key: zh + en
-    def add_zh_en(example):
-        example["zh_en"] = example["translation"]["zh"] # + "||" + example["translation"]["en"]
-        return example
+tokenizer.src_lang = "zh"
 
-    combined_train = combined_train.map(add_zh_en, num_proc=8)
-    # print(combined_train.cache_files)
-    # breakpoint()
+model.generation_config.forced_bos_token_id=tokenizer.get_lang_id("en")
 
-    # 去重
-    combined_train = combined_train.unique("zh_en")
-    print(f"Combined train size after strict dedup: {len(combined_train)}")
-
-if __name__ == "__main__":
-    test_dedup_wmt_strict_datasets()
+encoded_zh = tokenizer(chinese_text, return_tensors="pt")
+# generated_tokens = model.generate(**encoded_zh, forced_bos_token_id=tokenizer.get_lang_id("en"))
+generated_tokens = model.generate(**encoded_zh)
+print(tokenizer.batch_decode(generated_tokens, skip_special_tokens=True))
