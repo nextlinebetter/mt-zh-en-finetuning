@@ -17,36 +17,13 @@ def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDat
     Which means that:
         raw_datasets["validation"] = load_dataset('wmt19', 'zh-en', split="validation")
     """
-    NUM_SAMPLES_EACH = 130_0000
-    wmt17_train = load_dataset("wmt17", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
-    wmt18_train = load_dataset("wmt18", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
-    wmt19_train = load_dataset("wmt19", "zh-en", split="train").shuffle(seed=SEED).select(range(NUM_SAMPLES_EACH))
-    combined_train = concatenate_datasets([wmt17_train, wmt18_train, wmt19_train])
+    dataset = load_dataset("wmt19", "zh-en")
+    train_dataset = dataset["train"].shuffle(seed=SEED).select(range(390_0000))
 
-    def add_unique_key(example):
-        example["trans_zh"] = example["translation"]["zh"]
-        return example
-
-    train_dataset = combined_train.map(
-        function=add_unique_key,
-        num_proc=8,
-    )
-
-    seen = set()
-    def is_unique(example):
-        zh_text = example["trans_zh"]
-        if zh_text in seen:
-            return False
-        seen.add(zh_text)
-        return True
-    
-    train_dataset = train_dataset.filter(is_unique)
-
-    wmt19_test = load_dataset("wmt19", "zh-en", split="validation")
-    validation_dataset = wmt19_test
+    validation_dataset = dataset["validation"]
 
     # NOTE: You should not change the test dataset
-    test_dataset = wmt19_test
+    test_dataset = dataset["validation"]
     return DatasetDict({
         "train": train_dataset,
         "validation": validation_dataset,

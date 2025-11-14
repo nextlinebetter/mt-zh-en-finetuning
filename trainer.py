@@ -22,11 +22,11 @@ def create_training_arguments() -> TrainingArguments:
         per_device_eval_batch_size=56,
         learning_rate=1e-4,  # 2e-5
         weight_decay=0.01,
-        warmup_ratio=0.1,  # previous: wamup_steps
+        warmup_steps=1500,  # or warmup_ratio
         logging_steps=100,
-        save_steps=1000,
+        save_steps=1000,  # 1000
         eval_strategy="steps",
-        eval_steps=500,
+        eval_steps=500,  # 500
         save_total_limit=3,
         load_best_model_at_end=True,
         metric_for_best_model="bleu",
@@ -37,7 +37,7 @@ def create_training_arguments() -> TrainingArguments:
         gradient_accumulation_steps=4,
         dataloader_num_workers=4,
         # for tensorboard
-        logging_dir='./logs/' + MODEL_CHECKPOINT,
+        logging_dir='./logs/' + MODEL_CHECKPOINT + '/single-dataset-larged',
     )
 
     return training_args
