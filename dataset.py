@@ -3,6 +3,7 @@ from transformers import DataCollatorForSeq2Seq
 
 from constants import MAX_INPUT_LENGTH, MAX_TARGET_LENGTH
 from utils import SEED
+from data_cleaning import clean_wmt19_dataset
 
 
 def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDataset:
@@ -18,9 +19,12 @@ def build_dataset() -> DatasetDict | Dataset | IterableDatasetDict | IterableDat
         raw_datasets["validation"] = load_dataset('wmt19', 'zh-en', split="validation")
     """
     dataset = load_dataset("wmt19", "zh-en")
-    train_dataset = dataset["train"].shuffle(seed=SEED).select(range(1))
 
-    validation_dataset = dataset["validation"]
+    cleaned_train_split = clean_wmt19_dataset(dataset["train"])
+
+    train_dataset = cleaned_train_split.shuffle(seed=SEED).select(range(50_0000))
+
+    validation_dataset = dataset["validation"].select(range(2000))
 
     # NOTE: You should not change the test dataset
     test_dataset = dataset["validation"]

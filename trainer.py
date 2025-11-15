@@ -18,11 +18,11 @@ def create_training_arguments() -> TrainingArguments:
     training_args = Seq2SeqTrainingArguments(
         output_dir=OUTPUT_DIR,
         num_train_epochs=1,  # 2
-        per_device_train_batch_size=56,
-        per_device_eval_batch_size=32,
-        learning_rate=1e-4,  # 2e-5
-        weight_decay=0.01,
-        warmup_steps=1500,  # or warmup_ratio
+        per_device_train_batch_size=10,  # 8
+        per_device_eval_batch_size=28,
+        learning_rate=2e-5,  # 1e-4
+        weight_decay=0.,  # 0.01
+        warmup_steps=1000,  # or warmup_ratio
         logging_steps=100,
         save_steps=1000,  # 1000
         eval_strategy="steps",
@@ -32,12 +32,13 @@ def create_training_arguments() -> TrainingArguments:
         metric_for_best_model="bleu",
         greater_is_better=True,  # True
         max_grad_norm=1.0,
-        predict_with_generate=True,
-        fp16=True,
+        predict_with_generate=False,  # True
+        bf16=True,  # fp16
         gradient_accumulation_steps=4,
         dataloader_num_workers=4,
+        save_only_model=True,
         # for tensorboard
-        logging_dir='./logs/' + MODEL_CHECKPOINT + '/single-dataset-larged',
+        logging_dir='./logs/' + MODEL_CHECKPOINT + '/lora-finetuned-cleaned-dataset',
     )
 
     return training_args

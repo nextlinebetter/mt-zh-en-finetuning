@@ -1,6 +1,7 @@
 from transformers import AutoTokenizer, PreTrainedTokenizer, PreTrainedTokenizerFast, PreTrainedModel, AutoModelForSeq2SeqLM, M2M100ForConditionalGeneration, M2M100Tokenizer
 
 from constants import MODEL_CHECKPOINT
+from lora_model import get_lora_model
 
 
 def initialize_tokenizer() -> PreTrainedTokenizer | PreTrainedTokenizerFast:
@@ -33,4 +34,6 @@ def initialize_model() -> PreTrainedModel:
     model: PreTrainedModel = M2M100ForConditionalGeneration.from_pretrained(
         pretrained_model_name_or_path=MODEL_CHECKPOINT
     )
+    model = get_lora_model(model)
+    model.print_trainable_parameters()
     return model
